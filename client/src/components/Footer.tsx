@@ -114,6 +114,9 @@ export default function Footer() {
             © 2024 ЧистоДом. Все права защищены.
           </p>
           <div className="flex gap-6">
+            <a href="/admin" className="text-sm text-muted-foreground hover-elevate px-2 py-1 rounded-md" data-testid="footer-link-admin">
+              Админ панель
+            </a>
             <button className="text-sm text-muted-foreground hover-elevate px-2 py-1 rounded-md" data-testid="footer-link-privacy">
               Политика конфиденциальности
             </button>

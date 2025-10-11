@@ -6,6 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Phone, MapPin, Clock } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import type { InsertInquiry } from "@shared/schema";
 
 export default function ContactForm() {
   const { toast } = useToast();
@@ -16,14 +19,30 @@ export default function ContactForm() {
     comment: "",
   });
 
+  const createInquiryMutation = useMutation({
+    mutationFn: async (data: InsertInquiry) => {
+      const res = await apiRequest("POST", "/api/inquiries", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Заявка отправлена!",
+        description: "Мы свяжемся с вами в ближайшее время.",
+      });
+      setFormData({ name: "", phone: "", furnitureType: "", comment: "" });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка",
+        description: error.message || "Не удалось отправить заявку. Попробуйте позже.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    toast({
-      title: "Заявка отправлена!",
-      description: "Мы свяжемся с вами в ближайшее время.",
-    });
-    setFormData({ name: "", phone: "", furnitureType: "", comment: "" });
+    createInquiryMutation.mutate(formData);
   };
 
   return (
@@ -104,8 +123,14 @@ export default function ContactForm() {
                 />
               </div>
 
-              <Button type="submit" size="lg" className="w-full" data-testid="button-submit-form">
-                Отправить заявку
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={createInquiryMutation.isPending}
+                data-testid="button-submit-form"
+              >
+                {createInquiryMutation.isPending ? "Отправка..." : "Отправить заявку"}
               </Button>
             </form>
           </Card>
